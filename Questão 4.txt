@@ -1,0 +1,29 @@
+
+Questão 4:
+var
+  listaProdutos: TList<TProduto>;
+  produto: TProduto;
+  i: Integer;
+begin
+  listaProdutos := TList<TProduto>.Create;
+  try
+    for i := 1 to 10 do
+    begin
+      produto := TProduto.Create;
+      produto.ID := i;
+      produto.Nome := 'Produto ' + IntToStr(i);
+      produto.ProdutorRegraID := i;
+      listaProdutos.Add(produto);
+    end;
+
+    for i := 0 to listaProdutos.Count - 1 do
+    begin
+      GravarProduto(listaProdutos[i]);
+      ShowMessage('Produto ' + listaProdutos[i].Nome + ' possui a regra ' + IntToStr(listaProdutos[i].ProdutorRegraID));
+      // Neste local, sabendo qual a tabela de regras, poderíamos buscar qual a regra para cada código informado e informar
+      // a regra e não o código da mesma
+    end;
+  finally
+    listaProdutos.Free;
+  end;
+end;
