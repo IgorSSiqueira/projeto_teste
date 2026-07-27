@@ -1,0 +1,59 @@
+1.1 - Gere o script de criação das tabelas:
+create table customers (
+    id int primary key,
+    name varchar(100),
+    cpf varchar(14)
+);
+
+create table car_models (
+    id int primary key,
+    model_name varchar(50),
+    launch_year int
+);
+
+create table sales (
+    id int primary key,
+    customer_id int,
+    car_id int,
+    sale_date date,
+    foreign key (customer_id) references customers(id),
+    foreign key (car_id) references car_models(id)
+);
+
+1.2 - A quantidade de vendas do carro Marea:
+select count(s.id) as total_sales
+  from sales s
+  join car_models c on s.car_id = c.id
+ where c.model_name = 'Marea'
+
+1.3 - A quantidade de vendas do carro Uno por cliente:
+select c.name, count(s.id) as total_sales
+  from customers c
+  join sales s on c.id = s.customer_id
+  join car_models cm on s.car_id = cm.id
+ where cm.model_name = 'Uno'
+ group by c.id, c.name
+
+1.4 - A quantidade de clientes que não efetuaram venda
+select count(c.id) as customers_without_sales
+  from customers c
+  left join sales s on c.id = s.customer_id
+ where s.id is null
+
+1.5 - Os clientes sorteados:
+select distinct c.id, c.name, c.cpf
+  from customers c
+  join sales s on c.id = s.customer_id
+  join car_models cm on s.car_id = cm.id
+ where c.cpf like '0%'
+   and cm.launch_year = 2021
+   and c.id not in (
+       	   select s2.customer_id
+	     from sales s2
+	     join car_models cm2 on s2.car_id = cm2.id
+	    where cm2.model_name = 'Marea'
+	    group by s2.customer_id
+	   having count(s2.id) >= 2
+       )
+ order by s.sale_date asc
+ limit 15
